@@ -15,6 +15,11 @@ Copy `.env.example` to `.env` and add your credentials:
 KITE_API_KEY=myaky2pvefts598n
 KITE_API_SECRET=cfzgls4xdtxhcni8g75m9vwdziddw2cu
 KITE_ACCESS_TOKEN=your_access_token_here
+
+# Optional configurations:
+RUN_ONCE=false          # Set to 'true' to place only one order then stop
+PREVENT_DUPLICATES=true # Set to 'false' to allow multiple orders per day
+DRY_RUN=false          # Set to 'true' for testing without real orders
 ```
 
 ### 3. Generate Access Token
@@ -35,6 +40,42 @@ npm run restart     # Restart the agent
 - **Quantity:** 1000 shares
 - **Time:** 9:30 AM IST (Monday-Friday)
 - **Order Type:** Market (immediate execution)
+
+### 🤔 How Does the Timing Work?
+
+**The agent runs continuously in the background**, checking the time and waiting for 9:30 AM. When the scheduled time hits on a weekday, it automatically places the sell order.
+
+**Think of it like an alarm clock:**
+- The agent stays running 24/7 (like an alarm clock that's always plugged in)
+- It constantly monitors the time
+- When 9:30 AM arrives on a weekday, it triggers the order
+- Then continues running for the next day
+
+### 🔄 Order Placement Modes
+
+You can control whether orders are placed once or repeatedly:
+
+#### Mode 1: Daily Recurring (Default)
+```bash
+# In .env file:
+RUN_ONCE=false
+PREVENT_DUPLICATES=true
+```
+Places one order **every weekday** at 9:30 AM. The agent runs indefinitely.
+
+#### Mode 2: One-Time Only
+```bash
+# In .env file:
+RUN_ONCE=true
+```
+Places **one order** the first time 9:30 AM hits, then stops the agent.
+
+#### Mode 3: Testing (Dry Run)
+```bash
+# In .env file:
+DRY_RUN=true
+```
+Logs what it would do but **doesn't place real orders**.
 
 ## 🛡️ PM2 Benefits
 
