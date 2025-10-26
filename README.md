@@ -98,4 +98,18 @@ pm2 save
 pm2 logs bse-selling-agent --lines 100
 ```
 
+## 📖 Documentation
+
+- **[USAGE_GUIDE.md](USAGE_GUIDE.md)** - Comprehensive guide answering timing and order placement questions
+- **[DETAILS.txt](DETAILS.txt)** - Plain text explanation of how the code works
+- **[PROGRESS.md](PROGRESS.md)** - Detailed technical implementation documentation
+
+## ❓ Frequently Asked Questions
+
+**Q: Does the code run constantly or only at 9:30 AM?**  
+A: The agent runs continuously in the background (24/7), monitoring the time. It only places orders when 9:30 AM hits on weekdays. See [USAGE_GUIDE.md](USAGE_GUIDE.md) for details.
+
+**Q: Does it place order once or multiple times?**  
+A: Configurable! Set `RUN_ONCE=true` for one-time execution or `RUN_ONCE=false` for daily recurring orders. See [USAGE_GUIDE.md](USAGE_GUIDE.md) for all modes.
+
 See `PROGRESS.md` for detailed documentation.
