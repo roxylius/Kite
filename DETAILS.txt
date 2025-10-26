@@ -1,0 +1,280 @@
+BSE AUTOMATED SELLING AGENT - CODE EXPLANATION
+===============================================
+
+This project automatically sells 1000 shares of Avance Technologies Ltd at 9:30 AM every weekday on BSE.
+
+
+FILES IN THIS PROJECT
+=====================
+
+1. sellingAgent.js - Main file that runs the automated selling
+2. generateToken.js - Helper file to get your access token
+3. .env - Your secret keys (never share this file)
+4. ecosystem.config.js - PM2 configuration for running the agent
+5. package.json - List of all software dependencies
+
+
+HOW IT WORKS
+============
+
+UNDERSTANDING THE TIMING BEHAVIOR (IMPORTANT!)
+-----------------------------------------------
+The agent uses a CRON SCHEDULER that runs CONTINUOUSLY. Here's exactly how it works:
+
+1. You START the agent: npm start
+2. Agent KEEPS RUNNING in the background (doesn't stop)
+3. Agent CONTINUOUSLY CHECKS the current time
+4. When time hits 9:30 AM on a weekday, it TRIGGERS the sell order
+5. After placing the order, agent CONTINUES RUNNING
+6. Next weekday at 9:30 AM, it triggers AGAIN (unless you configure otherwise)
+
+SIMPLE ANSWER TO "Does it run constantly?":
+YES - The agent runs constantly in the background checking time.
+It doesn't place orders constantly - it only places an order when 9:30 AM hits.
+
+DOES IT PLACE ORDER ONCE OR MULTIPLE TIMES?
+--------------------------------------------
+You can control this behavior with environment variables:
+
+MODE 1: RECURRING (Default)
+- Agent places order EVERY weekday at 9:30 AM
+- Runs continuously day after day
+- Good for daily automated trading
+- Set: RUN_ONCE=false (or don't set it, this is default)
+
+MODE 2: ONE-TIME ONLY
+- Agent places order ONCE and then STOPS
+- After placing the first order, program exits
+- Good for single automated trade
+- Set: RUN_ONCE=true in your .env file
+
+MODE 3: ONE PER DAY (Duplicate Prevention)
+- Agent runs continuously but places MAX ONE order per day
+- If triggered multiple times on same day, skips subsequent attempts
+- Prevents accidental duplicate orders
+- Set: PREVENT_DUPLICATES=true (this is DEFAULT)
+
+
+STEP 1: Getting Access Token (generateToken.js)
+------------------------------------------------
+Run: node generateToken.js
+
+- Opens Kite login page in browser
+- You login with your Zerodha credentials
+- After login, browser shows a special code called request_token
+- You paste this code back in terminal
+- Script converts it to access_token
+- Access token is automatically saved to .env file
+- This token lets the agent trade on your behalf
+
+
+STEP 2: Running the Selling Agent (sellingAgent.js)
+----------------------------------------------------
+Run: npm start
+
+What the agent does:
+
+1. Loads your API key and secret from .env file
+2. Connects to Kite API using your access token
+3. Sets up a timer for 9:30 AM (Monday to Friday)
+4. When 9:30 AM hits, it places a SELL order:
+   - Stock: Avance Technologies Ltd (code: 512149)
+   - Exchange: BSE
+   - Quantity: 1000 shares
+   - Type: MARKET order (sells at current price immediately)
+5. Logs the result (success or error)
+6. Waits for next day and repeats
+
+
+ENVIRONMENT VARIABLES (.env file)
+==================================
+
+KITE_API_KEY - Your Zerodha API key
+KITE_API_SECRET - Your Zerodha API secret
+KITE_ACCESS_TOKEN - Token that allows trading (expires daily)
+
+EXCHANGE - BSE (Bombay Stock Exchange)
+BSE_SCRIP_CODE - 512149 (Avance Technologies stock code)
+QUANTITY - 1000 (number of shares to sell)
+PRODUCT - CNC (delivery based trading)
+ORDER_TYPE - MARKET (sell at current market price)
+
+DRY_RUN - Set to 'true' to test without placing real orders
+RUN_ONCE - Set to 'true' to place only ONE order then stop (default: false)
+PREVENT_DUPLICATES - Set to 'false' to allow multiple orders per day (default: true)
+
+
+KEY CONCEPTS
+============
+
+How the Agent Runs:
+The agent is like an alarm clock that stays on 24/7:
+- It runs continuously (doesn't stop between alarms)
+- Checks the current time constantly
+- When time matches 9:30 AM on a weekday, it triggers
+- Places the sell order when triggered
+- Then continues running for the next day
+
+Think of it like this:
+- Traditional alarm clock: Rings at 9:30 AM every day it's plugged in
+- This agent: Places order at 9:30 AM every weekday it's running
+
+Cron Job:
+A timer that triggers code at specific times. We use '30 9 * * 1-5' which means:
+- Minute 30
+- Hour 9 (9:30 AM)
+- Every day of month (*)
+- Every month (*)
+- Monday to Friday (1-5)
+
+Market Order:
+Sells immediately at whatever price buyers are willing to pay right now. Fast but price not guaranteed.
+
+Access Token:
+Like a temporary password that expires every day. Need to refresh it daily or use the script to generate new one.
+
+PM2:
+A process manager that keeps your agent running 24/7. If it crashes, PM2 restarts it automatically.
+
+
+RUNNING THE AGENT
+=================
+
+First time setup:
+1. npm install (installs all dependencies)
+2. node generateToken.js (get your access token)
+3. Configure .env file with your settings
+4. npm start (starts the agent with PM2)
+
+Daily commands:
+- npm run logs - See what the agent is doing
+- npm run status - Check if agent is running
+- npm run stop - Stop the agent
+- npm run restart - Restart after code changes
+
+CONFIGURATION EXAMPLES
+======================
+
+Example 1: Daily Recurring Orders (Default)
+-------------------------------------------
+.env file:
+DRY_RUN=false
+RUN_ONCE=false
+PREVENT_DUPLICATES=true
+
+Behavior: Places one order every weekday at 9:30 AM, runs indefinitely
+
+Example 2: One-Time Order Only
+-------------------------------
+.env file:
+DRY_RUN=false
+RUN_ONCE=true
+
+Behavior: Places ONE order the first time 9:30 AM hits, then stops
+
+Example 3: Testing Mode
+-----------------------
+.env file:
+DRY_RUN=true
+
+Behavior: Logs what it would do but doesn't place real orders, runs indefinitely
+
+
+SAFETY FEATURES
+===============
+
+Dry Run Mode:
+Set DRY_RUN=true in .env to test without placing real orders. Agent will log what it WOULD do but won't actually trade.
+
+Error Handling:
+If order fails (no internet, wrong stock code, not enough shares), agent logs error but doesn't crash.
+
+Timezone:
+Set to Asia/Kolkata so 9:30 AM means Indian market time.
+
+Weekdays Only:
+Only runs Monday-Friday when market is open.
+
+
+IMPORTANT NOTES
+===============
+
+- Access token expires daily. For production, you need to regenerate it or implement auto-refresh
+- Make sure you have 1000 shares in your demat account before 9:30 AM
+- Market order sells at current price, not a specific price
+- BSE trading hours: 9:15 AM to 3:30 PM
+- Agent needs to be running before 9:30 AM to trigger the sale
+- Always test with DRY_RUN=true first
+
+
+TROUBLESHOOTING
+===============
+
+"Access token not set" error:
+Run node generateToken.js again to get a new token
+
+Order rejected:
+- Check if you have 1000 shares available
+- Verify market is open (weekday 9:15 AM - 3:30 PM)
+- Ensure stock code 512149 is correct
+
+Agent not selling at 9:30:
+- Check agent is running (npm run status)
+- Verify system time is correct
+- Check logs (npm run logs)
+
+
+FLOW DIAGRAM
+============
+
+Recurring Mode (RUN_ONCE=false):
+--------------------------------
+Day 1:
+1. Agent starts and loads config from .env
+2. Connects to Kite API with access token
+3. Waits continuously, checking time
+4. At 9:30 AM: Places SELL order for 1000 shares
+5. Logs result
+6. CONTINUES RUNNING
+
+Day 2:
+1. Agent still running (never stopped)
+2. At 9:30 AM: Places another SELL order
+3. Logs result
+4. CONTINUES RUNNING
+
+...and so on every weekday
+
+One-Time Mode (RUN_ONCE=true):
+------------------------------
+1. Agent starts and loads config from .env
+2. Connects to Kite API with access token
+3. Waits continuously, checking time
+4. At 9:30 AM: Places SELL order for 1000 shares
+5. Logs result
+6. STOPS (exits program)
+
+Duplicate Prevention (PREVENT_DUPLICATES=true):
+-----------------------------------------------
+Same Day:
+1. First trigger at 9:30 AM: Places order ✓
+2. Second trigger at 9:30 AM (if any): Skipped (already placed today) ✗
+3. Third trigger: Also skipped ✗
+
+Next Day:
+1. New day resets the counter
+2. First trigger at 9:30 AM: Places order ✓
+
+
+Token Generation (one-time):
+----------------------------
+1. Run generateToken.js
+2. Script shows login URL
+3. You login in browser
+4. Browser redirects with request_token
+5. You paste request_token in terminal
+6. Script generates access_token
+7. access_token saved to .env automatically
+
+
+That's it! The code is simple on purpose - no unnecessary complexity.
